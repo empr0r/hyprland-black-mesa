@@ -1,0 +1,93 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 38,
+
+  "modules-left": ["custom/launcher", "hyprland/workspaces"],
+  "modules-center": [],
+  "modules-right": ["custom/net", "custom/batt", "custom/vol", "clock", "tray"],
+
+  // --- Launcher (click to open wofi) ---
+  "custom/launcher": {
+    "format": " ",
+    "tooltip": true,
+    "tooltip-format": "Open Applications",
+    "on-click": "wofi --show drun --style ~/.config/wofi/style.css",
+    "on-click-right": "wofi --show run",
+    "interval": 0
+  },
+
+  // --- Workspaces ---
+  "hyprland/workspaces": {
+    "on-click": "activate",
+    "format": "{name}",
+    "all-outputs": true
+  },
+
+  // --- Network ---
+  "custom/net": {
+    "exec": "~/.config/waybar/scripts/net_status.sh",
+    "return-type": "json",
+    "interval": 3,
+    "format": "{text}",
+    "tooltip": true
+  },
+
+
+// --- Battery ---
+    "custom/batt": {
+        "exec": "~/.config/waybar/scripts/batt_status.sh",
+        "return-type": "json",
+        "interval": 1
+    },
+
+
+
+  // --- Audio (PipeWire via Pulse compat) ---
+  "custom/vol":{
+      "exec": "~/.config/waybar/scripts/vol_status.sh",
+      "return-type": "json",
+      "interval": 1,
+      "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+      "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+      "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%" 
+
+  },
+
+
+  // --- Clock ---
+"clock": {
+  "format": "{:%I:%M %p}", // 12-hour
+  "format-alt": "{:%A, %B %d, %Y • %I:%M:%S %p}",
+  "interval": 1,
+  "tooltip-format": "<tt><small>{calendar}</small></tt>",
+  "calendar": {
+    "mode": "month", // or "year"
+    "mode-mon-col": 3,
+    "weeks-pos": "right",
+    "on-scroll": 1,
+    "on-click-right": "mode",
+    "format": {
+      "months":   "<span color='#ffcc66'><b>{}</b></span>",
+      "weekdays": "<span color='#fa9c1e'><b>{}</b></span>",
+      "weeks":    "<span color='#99ffdd'><b>W{}</b></span>",
+      "days":     "<span color='#ffead3'>{}</span>",
+      "today":    "<span color='#7a3c1b'><b><u>{}</u></b></span>"
+    }
+  },
+
+  "actions": {
+    "on-click-right": "mode",     // toggle month/year
+    "on-click-forward": "tz_up",  // optional: cycle timezone forward
+    "on-click-backward": "tz_down",
+    "on-scroll-up": "shift_up",   // prev month/week
+    "on-scroll-down": "shift_down"
+  }
+},
+
+  // --- System tray ---
+  "tray": {
+    "icon-size": 16,
+    "spacing": 6
+  }
+}

@@ -1,0 +1,56 @@
+
+# /etc/greetd/regreet.toml
+
+[background]
+# Point this at your actual greeter wallpaper
+path = "/usr/share/backgrounds/blackmesa.png"
+
+# How the background image covers the screen if the aspect ratio doesn't match
+# "Fill", "Contain", "Cover", "ScaleDown"
+fit = "Cover"
+
+
+[env]
+XCURSOR_THEME = "Adwaita"
+XCURSOR_SIZE  = "24"
+
+
+[GTK]
+# Force dark mode (your CSS will still override plenty)
+application_prefer_dark_theme = true
+
+# Match your vibe (change if you want)
+font_name = "Terminus (TTF) 16"
+
+# Safe defaults that exist basically everywhere
+cursor_theme_name = "Adwaita"
+icon_theme_name   = "Adwaita"
+theme_name        = "Adwaita"
+
+
+[commands]
+# Power buttons in the UI
+reboot   = ["systemctl", "reboot"]
+poweroff = ["systemctl", "poweroff"]
+
+
+[appearance]
+# This is the “Welcome back” text.
+greeting_msg = "AUTHORIZATION REQUIRED"
+
+
+[widget.clock]
+# Time format (strftime-like). Examples:
+# "%a %H:%M"  -> Tue 21:04
+# "%a %b %d  %H:%M" -> Tue Dec 16  21:04
+format = "%a %b %d  %H:%M"
+
+# Update cadence
+resolution = "500ms"
+
+# Set explicitly or delete this line to use system timezone
+timezone = "America/New_York"
+
+# Helps avoid layout “jumps”
+label_width = 220
+

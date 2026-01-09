@@ -1,0 +1,332 @@
+/* ===== Black Mesa Waybar ===== */
+
+* {
+  font-family: Terminus, "Terminus Nerd Font", "Noto Sans", "DejaVu Sans", monospace;
+  font-size: 12pt;
+}
+
+/* =========================================================
+                          Waybar slab
+   ========================================================= */
+window#waybar {
+  background-image:
+    /* scanlines */
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0.00) 0px,
+      rgba(0,0,0,0.00) 2px,
+      rgba(0,0,0,0.34) 3px,
+      rgba(0,0,0,0.34) 4px
+    ),
+    /* subtle warmth near top */
+    linear-gradient(to bottom, rgba(242,169,59,0.10) 0%, rgba(0,0,0,0.00) 38%),
+    /* base slab */
+    linear-gradient(180deg, #1a2129 0%, #0f1419 60%, #0a0e12 100%);
+
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%;
+
+  color: #eef0f2;
+
+  border-bottom: 1px solid rgba(0,0,0,0.35);
+  box-shadow:
+    0 10px 22px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.04),
+    inset 0 -1px 0 rgba(242,169,59,0.10);
+}
+
+/* =========================================================
+          Shared module look + scanlines in modules
+   ========================================================= */
+#custom-launcher,
+#custom-net,
+#custom-vol,
+#custom-batt,
+#clock,
+#tray,
+#workspaces button {
+  background-color: #27313b;
+
+  /* scanlines + subtle sheen INSIDE modules */
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0.00) 0px,
+      rgba(0,0,0,0.00) 2px,
+      rgba(0,0,0,0.26) 3px
+    ),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%);
+  background-repeat: repeat, no-repeat;
+  background-size: 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0;
+
+  border: 1px solid rgba(224,149,47,0.92);
+  border-radius: 8px;
+  color: #eef0f2;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    inset 0 0 0 1px rgba(0,0,0,0.55);
+}
+
+/* =========================================================
+                             Hover
+   ========================================================= */
+#custom-launcher:hover,
+#custom-net:hover,
+#custom-vol:hover,
+#clock:hover,
+#tray:hover,
+#workspaces button:hover {
+  background-color: #303c49;
+  border-color: rgba(242,169,59,0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    inset 0 0 0 1px rgba(0,0,0,0.55),
+    0 0 0 2px rgba(242,169,59,0.10);
+}
+
+/* =========================================================
+                            Launcher
+   ========================================================= */
+#custom-launcher {
+  padding: 0 12px;
+  margin: 0 8px 0 8px;
+
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/blackmesa.svg");
+
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: 100% 100%, 100% 100%, 20px 20px;
+  background-position: 0 0, 0 0, center;
+}
+#custom-launcher > label { color: transparent; }
+
+/* =========================================================
+                       Network bubble
+   ========================================================= */
+#custom-net {
+  min-height: 28px;
+  margin: 0 4px;
+  padding: 8px 10px 0 28px;
+
+  background-size: 100% 100%, 100% 100%, 16px 16px;
+  background-position: 0 0, 0 0, 6px center;
+  background-repeat: repeat, no-repeat, no-repeat;
+}
+
+#custom-net.ethernet {
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/ethernet.svg");
+}
+#custom-net.wifi-strong {
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/wifi-strong.svg");
+}
+#custom-net.wifi-weak {
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/wifi-weak.svg");
+}
+#custom-net.wifi-none {
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/wifi-none.svg");
+}
+
+/* =========================================================
+                        Volume bubble
+   ========================================================= */
+#custom-vol {
+  margin: 0 6px;
+  min-height: 28px;
+  padding: 8px 10px 0 28px;
+
+  background-size: 100% 100%, 100% 100%, 18px 18px;
+  background-position: 0 0, 0 0, 6px center;
+  background-repeat: repeat, no-repeat, no-repeat;
+
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/spk-med.svg");
+}
+#custom-vol.off {
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/spk-off.svg");
+}
+#custom-vol.low {
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/spk-low.svg");
+}
+#custom-vol.high {
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/spk-high.svg");
+}
+
+#custom-vol.muted {
+  background-color: #7a2015;
+  border-color: #ff4444;
+  color: #ffffff;
+
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.28) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/spk-mute.svg");
+  background-size: 100% 100%, 100% 100%, 18px 18px;
+  background-position: 0 0, 0 0, 6px center;
+  background-repeat: repeat, no-repeat, no-repeat;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    inset 0 0 0 1px rgba(0,0,0,0.55),
+    0 0 0 2px rgba(255,68,68,0.18);
+}
+
+/* =========================================================
+                       Battery bubble
+   ========================================================= */
+#custom-batt {
+  padding: 8px 10px 0 28px;
+  margin: 0 4px;
+  min-height: 28px;
+
+  background-size: 100% 100%, 100% 100%, 16px 16px;
+  background-position: 0 0, 0 0, 6px center;
+  background-repeat: repeat, no-repeat, no-repeat;
+
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/battery-full.svg");
+}
+
+#custom-batt.warning {
+  background-color: #404c59;
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/battery-low.svg");
+}
+#custom-batt.critical {
+  background-color: #7a2015;
+  color: #ffffff;
+  border-color: #ff4444;
+
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.28) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/battery-empty.svg");
+}
+#custom-batt.charging {
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/battery-charging.svg");
+}
+
+/* =========================================================
+                          Clock bubble
+   ========================================================= */
+#clock {
+  padding: 8px 10px 0 28px;
+  margin: 0 6px;
+  min-height: 28px;
+
+  background-size: 100% 100%, 100% 100%, 16px 16px;
+  background-position: 0 0, 0 0, 6px center;
+  background-repeat: repeat, no-repeat, no-repeat;
+
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.00) 0px, rgba(0,0,0,0.00) 2px, rgba(0,0,0,0.26) 3px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.00) 55%),
+    url("icons/clock.svg");
+}
+
+/* =========================================================
+                           Workspaces
+   ========================================================= */
+#workspaces button {
+  padding: 8px 10px 0 10px;
+  margin: 0 2px;
+
+  border-radius: 6px;
+  border: 1px solid rgba(224,149,47,0.40);
+  color: rgba(238,240,242,0.88);
+}
+
+/* Active workspace — hazard stripe */
+
+#workspaces button.active {
+  color: #eef0f2;
+  font-weight: bold;
+
+  border-color: rgba(242,169,59,0.95);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.45);
+
+  /* scanlines OVER hazard stripe */
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0.00) 0px,
+      rgba(0,0,0,0.00) 2px,
+      rgba(0,0,0,0.22) 3px
+    ),
+    repeating-linear-gradient(
+      135deg,
+      #e0952f 0px,
+      #e0952f 8px,
+      #0a0e12 8px,
+      #0a0e12 16px
+    );
+
+  background-repeat: repeat, repeat;
+  background-size: 100% 100%, auto;
+  background-position: 0 0, 0 0;
+}
+
+#workspaces button.urgent {
+  background-color: #7a2015;
+  border-color: #ff4444;
+  color: #ffffff;
+}
+
+/* =========================================================
+                             Tray
+   ========================================================= */
+#tray {
+  padding: 0 10px;
+  margin: 0 4px;
+  border-radius: 6px;
+}
+
+/* =========================================================
+                            Tooltip
+   ========================================================= */
+tooltip {
+  background: #0c1116;
+  color: #eef0f2;
+  border: 1px solid #e0952f;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-family: Terminus, monospace;
+  font-size: 11pt;
+  box-shadow:
+    0 10px 26px rgba(0,0,0,0.45),
+    inset 0 0 0 1px rgba(242,169,59,0.12);
+}
+tooltip * { color: #eef0f2; }

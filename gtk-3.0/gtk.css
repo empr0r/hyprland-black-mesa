@@ -1,0 +1,648 @@
+/* =========================================================
+                            GLOBAL
+   ========================================================= */
+
+/* Popup menus are not always inside .thunar */
+menu, .menu {
+  background-color: #0f1419;
+  background-image:
+    linear-gradient(to bottom, rgba(0,0,0,0.18) 1px, rgba(0,0,0,0.00) 1px),
+    linear-gradient(to bottom, #141b22 0%, #0a0e12 100%);
+  background-size: 100% 3px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+
+  border: 1px solid #e0952f;
+  border-radius: 10px;
+  box-shadow:
+    0 10px 26px rgba(0,0,0,0.45),
+    inset 0 0 0 1px rgba(242,169,59,0.12);
+}
+
+menuitem, .menuitem {
+  padding: 6px 10px;
+  color: #eef0f2;
+  border-radius: 8px;
+}
+
+menuitem:hover, .menuitem:hover {
+  background-image: none;
+  background-color: rgba(48,60,73,0.90);
+  box-shadow: inset 4px 0 0 rgba(242,169,59,0.85);
+  color: #ffffff;
+}
+
+menuitem:disabled, .menuitem:disabled {
+  color: rgba(238,240,242,0.45);
+}
+
+menu separator, .menu separator {
+  background-color: rgba(242,169,59,0.25);
+  min-height: 1px;
+  margin: 6px 8px;
+}
+
+/* Menu radio/check indicators */
+menuitem radio,
+menuitem check {
+  min-width: 14px;
+  min-height: 14px;
+  border: 1px solid rgba(242,169,59,0.55);
+  background-color: rgba(10,14,18,0.70);
+  margin: 0 8px 0 2px;
+}
+menuitem radio { border-radius: 999px; }
+menuitem check { border-radius: 3px; }
+
+menuitem radio:checked {
+  background-color: rgba(242,169,59,0.85);
+  box-shadow: inset 0 0 0 3px rgba(10,14,18,0.85);
+}
+menuitem check:checked {
+  background-color: rgba(242,169,59,0.85);
+  box-shadow: inset 0 0 0 2px rgba(10,14,18,0.85);
+}
+
+
+/* =========================================================
+                   THUNAR: Black Mesa theme
+   ========================================================= */
+
+/* ---------- Colors ---------- */
+@define-color bm_fg         #eef0f2;
+@define-color bm_bg0        #0a0e12;
+@define-color bm_bg1        #0f1419;
+@define-color bm_bg2        #141b22;
+@define-color bm_bg3        #1a2129;
+
+@define-color bm_orange     #e0952f;
+@define-color bm_orange2    #f2a93b;
+
+@define-color bm_panel      rgba(48,60,73,0.92);
+@define-color bm_panel_h    rgba(48,60,73,0.65);
+
+@define-color bm_shadow     rgba(0,0,0,0.35);
+@define-color bm_scan       rgba(0,0,0,0.18);
+@define-color bm_scan2      rgba(0,0,0,0.14);
+
+@define-color bm_sel_bg     rgba(48,60,73,0.95);
+@define-color bm_sel_text   #ffffff;
+
+/* Caret helpers */
+@define-color gtk-primary-caret-color   @bm_orange2;
+@define-color gtk-secondary-caret-color @bm_orange2;
+
+/* FORCE "SELECTED" COLORS */
+@define-color theme_selected_bg_color rgba(242,169,59,0.22);
+@define-color theme_selected_fg_color #ffffff;
+
+/* lots of GTK3 widgets still reference these names */
+@define-color selected_bg_color @theme_selected_bg_color;
+@define-color selected_fg_color @theme_selected_fg_color;
+@define-color theme_selected_base_color @theme_selected_bg_color;
+@define-color theme_selected_text_color @theme_selected_fg_color;
+
+/* SCANLINES HELL DOWN BELOW */
+@define-color bm_scan_hi rgba(0,0,0,0.24);
+@define-color bm_scan_lo rgba(0,0,0,0.00);
+
+/* Reusable scanline "image" */
+@define-color bm_scanline_stop1 @bm_scan_lo;
+@define-color bm_scanline_stop2 @bm_scan_hi;
+
+/* Helper pattern */
+.thunar .bm-scan {
+  background-image:
+    linear-gradient(to bottom, @bm_scanline_stop2 1px, @bm_scanline_stop1 1px);
+  background-size: 100% 3px;
+  background-repeat: repeat;
+  background-position: 0 0;
+}
+
+/* Apply scanlines */
+.thunar,
+.thunar-window,
+.thunar headerbar,
+.thunar toolbar,
+.thunar .primary-toolbar,
+.thunar menubar,
+.thunar .location-toolbar,
+.thunar .path-bar,
+.thunar .sidebar,
+.thunar sidebar,
+.thunar scrolledwindow,
+.thunar scrolledwindow > viewport,
+.thunar viewport,
+.thunar paned > separator,
+.thunar statusbar,
+.thunar .statusbar,
+.thunar popover.background,
+.thunar dialog,
+.thunar frame,
+.thunar list,
+.thunar treeview.view,
+.thunar iconview.view {
+  background-image:
+    linear-gradient(to bottom, @bm_scanline_stop2 1px, @bm_scanline_stop1 1px);
+   /* deprecated - linear-gradient(to bottom, @bm_bg3 0%, @bm_bg2 60%, @bm_bg0 100%); */
+  background-size: 100% 3px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-position: 0 0, 0 0;
+}
+
+/* Inputs / buttons / toggles: add scanlines but keep their base color */
+.thunar entry,
+.thunar button,
+.thunar togglebutton,
+.thunar combobox,
+.thunar spinbutton,
+.thunar toolbar button,
+.thunar headerbar button,
+.thunar .path-bar button {
+  background-image:
+    linear-gradient(to bottom, @bm_scanline_stop2 1px, @bm_scanline_stop1 1px);
+  background-size: 100% 3px;
+  background-repeat: repeat;
+  background-position: 0 0;
+}
+
+/* Keep hovered/active states scanlined too (don’t wipe bg-image) */
+.thunar button:hover,
+.thunar togglebutton:hover,
+.thunar .path-bar button:hover {
+  background-image:
+    linear-gradient(to bottom, rgba(0,0,0,0.18) 1px, rgba(0,0,0,0.00) 1px);
+  background-size: 100% 3px;
+  background-repeat: repeat;
+  background-position: 0 0;
+}
+
+
+.thunar, .thunar-window,
+.thunar *, .thunar-window * {
+  -GtkWidget-selected-bg-color: @theme_selected_bg_color;
+  -GtkWidget-selected-fg-color: @theme_selected_fg_color;
+}
+
+
+/* Scope */
+.thunar, .thunar-window,
+.thunar *, .thunar-window * {
+  color: @bm_fg;
+  font-family: Terminus, "Terminus Nerd Font", monospace;
+}
+
+/* Common surface: scanlines + gradient */
+.thunar menubar, .thunar .menubar,
+.thunar headerbar, .thunar .primary-toolbar, .thunar toolbar,
+.thunar .sidebar, .thunar sidebar,
+.thunar .location-toolbar, .thunar .path-bar,
+.thunar scrolledwindow > viewport, .thunar viewport,
+.thunar popover.background {
+  background-image:
+    linear-gradient(to bottom, @bm_scan 1px, rgba(0,0,0,0.00) 1px),
+    linear-gradient(to bottom, @bm_bg3 0%, @bm_bg2 60%, @bm_bg0 100%);
+  background-size: 100% 3px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-color: @bm_bg1;
+}
+
+
+/* =========================================================
+                           Menubar
+   ========================================================= */
+.thunar menubar, .thunar .menubar {
+  border-bottom: 1px solid @bm_orange;
+}
+
+.thunar menubar > menuitem,
+.thunar .menubar > menuitem {
+  background-color: transparent;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.thunar menubar > menuitem:hover,
+.thunar .menubar > menuitem:hover,
+.thunar menubar > menuitem:active,
+.thunar .menubar > menuitem:active {
+  background-image: none;
+  background-color: @bm_panel;
+  color: @bm_sel_text;
+}
+
+
+/* =========================================================
+               Headerbar / Toolbar / Buttons
+   ========================================================= */
+.thunar headerbar,
+.thunar .primary-toolbar,
+.thunar toolbar {
+  border-bottom: 1px solid @bm_orange;
+  box-shadow:
+    inset 0 -1px rgba(242,169,59,0.70),
+    inset 0 -2px rgba(242,169,59,0.15);
+}
+
+.thunar headerbar entry,
+.thunar toolbar entry,
+.thunar entry {
+  background-image: none;
+  background-color: @bm_bg3;
+  border: 1px solid @bm_orange;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
+}
+
+.thunar entry:focus {
+  border-color: rgba(242,169,59,0.95);
+  box-shadow:
+    inset 0 0 0 1px rgba(242,169,59,0.20),
+    0 0 0 2px rgba(242,169,59,0.12);
+}
+
+.thunar button {
+  background-image: none;
+  background-color: @bm_bg3;
+  border: 1px solid @bm_orange;
+  border-radius: 6px;
+}
+
+.thunar button:hover {
+  background-color: @bm_panel;
+  border-color: @bm_orange2;
+  color: @bm_sel_text;
+}
+
+.thunar button:active,
+.thunar button:checked {
+  background-color: @bm_orange;
+  border-color: @bm_orange2;
+  color: @bm_bg0;
+}
+
+
+/* =========================================================
+                         Path bar
+   ========================================================= */
+.thunar .location-toolbar,
+.thunar .path-bar {
+  border-bottom: 1px solid @bm_orange;
+}
+
+.thunar .path-bar button { padding: 2px 6px; }
+
+.thunar .path-bar button {
+  border-radius: 0;
+  border-left-width: 0;
+}
+
+.thunar .path-bar button:first-child {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+  border-left-width: 1px;
+}
+
+.thunar .path-bar button:last-child {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.thunar .path-bar button:checked {
+  background-color: rgba(242,169,59,0.85);
+  color: @bm_bg0;
+}
+
+
+/* =========================================================
+                          Sidebar
+   ========================================================= */
+.thunar .sidebar,
+.thunar sidebar,
+.thunar sidebar > scrolledwindow,
+.thunar .sidebar treeview.view,
+.thunar sidebar treeview.view {
+  border-right: 1px solid @bm_orange;
+  box-shadow: inset -1px 0 rgba(242,169,59,0.20);
+}
+
+.thunar .sidebar .view *:hover,
+.thunar sidebar .view *:hover {
+  background-image: none;
+  background-color: @bm_panel_h;
+  color: @bm_fg;
+}
+
+/* Sidebar selection */
+.thunar .sidebar treeview.view row:selected,
+.thunar .sidebar treeview.view row:selected:hover,
+.thunar .sidebar treeview.view cell:selected,
+.thunar .sidebar treeview.view cell:selected:focus,
+.thunar sidebar treeview.view row:selected,
+.thunar sidebar treeview.view row:selected:hover,
+.thunar sidebar treeview.view cell:selected,
+.thunar sidebar treeview.view cell:selected:focus {
+  background-image: none;
+  background-color: @bm_sel_bg;
+  color: @bm_sel_text;
+
+  box-shadow:
+    inset 4px 0 0 rgba(242,169,59,0.90),
+    inset 0 0 0 1px rgba(242,169,59,0.45),
+    inset 0 0 0 2px @bm_shadow;
+}
+
+/* Sidebar section headers */
+.thunar .sidebar .view header,
+.thunar sidebar .view header,
+.thunar .sidebar label,
+.thunar sidebar label {
+  color: rgba(242,169,59,0.95);
+  text-shadow: 0 1px rgba(0,0,0,0.65);
+  font-weight: bold;
+}
+
+.thunar .sidebar frame,
+.thunar sidebar frame {
+  border: 1px solid rgba(242,169,59,0.22);
+  border-radius: 8px;
+  background-color: rgba(10,14,18,0.18);
+}
+
+
+/* =========================================================
+                  Main pane frame + views
+   ========================================================= */
+.thunar scrolledwindow > viewport,
+.thunar viewport {
+  box-shadow:
+    inset 0 0 0 1px rgba(242,169,59,0.08),
+    inset 0 0 0 2px @bm_shadow;
+}
+
+.thunar .standard-view,
+.thunar treeview.view,
+.thunar iconview.view {
+  background-color: transparent;
+  color: @bm_fg;
+}
+
+/* Tile wash on hover */
+.thunar iconview.view *:hover {
+  background-image: none;
+  background-color: rgba(242,169,59,0.10);
+}
+
+/* List hover */
+.thunar .standard-view treeview.view row:hover {
+  background-image: none;
+  background-color: rgba(242,169,59,0.12);
+  color: @bm_fg;
+}
+
+/* Icon/list selection */
+.thunar iconview.view *:selected,
+.thunar .standard-view iconview.view *:selected {
+  background-image: none;
+  background-color: rgba(242,169,59,0.25);
+  color: @bm_sel_text;
+
+  box-shadow:
+    inset 0 0 0 2px rgba(242,169,59,0.85),
+    inset 0 0 0 3px @bm_shadow;
+}
+
+.thunar iconview.view *:selected label,
+.thunar iconview.view *:selected text {
+  color: @bm_sel_text;
+}
+
+.thunar treeview.view *:selected {
+  background-image: none;
+  background-color: rgba(242,169,59,0.25);
+  color: @bm_sel_text;
+}
+
+
+/* =========================================================
+           Scrollbars / Tooltips / Overshoot / CSD
+   ========================================================= */
+.thunar scrollbar trough { background-image: none; background-color: @bm_bg3; }
+.thunar scrollbar slider { background-image: none; background-color: @bm_orange; border-radius: 6px; }
+
+.thunar tooltip {
+  background-image: none;
+  background-color: @bm_bg1;
+  border: 1px solid @bm_orange;
+  border-radius: 6px;
+}
+
+.thunar overshoot.top,
+.thunar overshoot.bottom,
+.thunar overshoot.left,
+.thunar overshoot.right {
+  background-image: none;
+  background-color: transparent;
+}
+
+.thunar decoration,
+.thunar window.csd,
+.thunar .titlebar {
+  background-image: none;
+  background-color: @bm_bg1;
+  box-shadow: none;
+}
+
+
+/* =========================================================
+                   Statusbar/footer strip
+   ========================================================= */
+.thunar statusbar,
+.thunar .statusbar {
+  background-color: #0f1419;
+  background-image:
+    linear-gradient(to bottom, rgba(0,0,0,0.18) 1px, rgba(0,0,0,0.00) 1px);
+  background-size: 100% 3px;
+  background-repeat: repeat;
+  border-top: 1px solid rgba(242,169,59,0.25);
+  color: rgba(238,240,242,0.85);
+}
+
+
+/* =========================================================
+                     Bulkhead separator
+   ========================================================= */
+.thunar paned > separator {
+  background-color: #0a0e12;
+  background-image:
+    linear-gradient(135deg,
+      rgba(242,169,59,0.22) 0%,
+      rgba(242,169,59,0.22) 25%,
+      rgba(10,14,18,0.75) 25%,
+      rgba(10,14,18,0.75) 50%,
+      rgba(242,169,59,0.22) 50%,
+      rgba(242,169,59,0.22) 75%,
+      rgba(10,14,18,0.75) 75%,
+      rgba(10,14,18,0.75) 100%);
+  background-size: 18px 18px;
+  background-repeat: repeat;
+}
+
+.thunar paned > separator:hover {
+  background-image:
+    linear-gradient(135deg,
+      rgba(242,169,59,0.35) 0%,
+      rgba(242,169,59,0.35) 25%,
+      rgba(10,14,18,0.82) 25%,
+      rgba(10,14,18,0.82) 50%,
+      rgba(242,169,59,0.35) 50%,
+      rgba(242,169,59,0.35) 75%,
+      rgba(10,14,18,0.82) 75%,
+      rgba(10,14,18,0.82) 100%);
+}
+
+
+/* =========================================================
+                NetworkManager tray menu
+   ========================================================= */
+.nm-applet menu,
+.nm-applet .menu,
+.nm-applet popover.background {
+  background-image:
+    linear-gradient(to bottom, @bm_scan 1px, rgba(0,0,0,0.00) 1px),
+    linear-gradient(to bottom, @bm_bg2 0%, @bm_bg0 100%);
+  background-size: 100% 3px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-color: @bm_bg1;
+
+  color: @bm_fg;
+  border: 1px solid @bm_orange;
+  border-radius: 8px;
+}
+
+.nm-applet menuitem,
+.nm-applet .menuitem { color: @bm_fg; padding: 4px 10px; }
+
+.nm-applet menuitem:hover,
+.nm-applet .menuitem:hover {
+  background-image: none;
+  background-color: @bm_panel;
+  color: @bm_sel_text;
+}
+
+.org.gnome.nm-connection-editor headerbar,
+.org.gnome.nm-connection-editor .primary-toolbar {
+  background-image:
+    linear-gradient(to bottom, @bm_scan 1px, rgba(0,0,0,0.00) 1px),
+    linear-gradient(to bottom, @bm_bg3 0%, @bm_bg2 60%, @bm_bg0 100%);
+  background-size: 100% 3px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-color: @bm_bg1;
+
+  color: @bm_fg;
+  border-bottom: 1px solid @bm_orange;
+}
+
+
+/* =========================================================
+             SCANLINE HELL 2 ELECTRIC BOOGALOO
+   ========================================================= */
+.thunar scrolledwindow.frame.standard-view,
+.thunar scrolledwindow.frame.standard-view widget.view,
+.thunar scrolledwindow.frame.standard-view widget.view:focus {
+  background-color: #2b2b2b;
+  background-image:
+    linear-gradient(to bottom, rgba(0,0,0,0.26) 1px, rgba(0,0,0,0.00) 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.04), rgba(0,0,0,0.10));
+  background-size: 100% 3px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+
+.thunar scrolledwindow.frame.standard-view widget.view:backdrop {
+  background-color: #2b2b2b;
+  background-image:
+    linear-gradient(to bottom, rgba(0,0,0,0.22) 1px, rgba(0,0,0,0.00) 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.03), rgba(0,0,0,0.10));
+  background-size: 100% 3px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+
+
+/* =========================================================
+   ICON VIEW (GtkIconView / ExoIconView): selection + rubberband
+   ========================================================= */
+
+/* Item selection: style the CELL/ITEM nodes (this is what Thunar uses) */
+.thunar scrolledwindow.frame.standard-view widget.view cell:selected,
+.thunar scrolledwindow.frame.standard-view widget.view cell:selected:focus,
+.thunar scrolledwindow.frame.standard-view widget.view item:selected,
+.thunar scrolledwindow.frame.standard-view widget.view item:selected:focus,
+.thunar iconview.view cell:selected,
+.thunar iconview.view cell:selected:focus,
+.thunar iconview.view item:selected,
+.thunar iconview.view item:selected:focus,
+.thunar ExoIconView.view cell:selected,
+.thunar ExoIconView.view cell:selected:focus,
+.thunar ExoIconView.view item:selected,
+.thunar ExoIconView.view item:selected:focus {
+  background-image: none;
+  background-color: rgba(242,169,59,0.22);
+
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(242,169,59,0.90);
+  border-radius: 6px;
+
+  box-shadow: none;
+}
+
+/* Keep labels readable */
+.thunar scrolledwindow.frame.standard-view widget.view cell:selected label,
+.thunar scrolledwindow.frame.standard-view widget.view item:selected label,
+.thunar iconview.view cell:selected label,
+.thunar iconview.view item:selected label,
+.thunar ExoIconView.view cell:selected label,
+.thunar ExoIconView.view item:selected label {
+  color: @bm_sel_text;
+}
+
+/* =========================================================
+                           RUBBERBAND
+   ========================================================= */
+.thunar rubberband,
+.thunar iconview.view rubberband,
+.thunar ExoIconView rubberband,
+.thunar scrolledwindow.frame.standard-view widget.view rubberband,
+.thunar scrolledwindow.frame.standard-view widget.view:focus rubberband,
+.thunar scrolledwindow.frame.standard-view widget.view .rubberband,
+.thunar scrolledwindow.frame.standard-view widget.view:focus .rubberband {
+  background-image: none;
+
+  /* translucent fill */
+  background-color: rgba(242,169,59,0.06);
+
+  /* kill real borders entirely */
+  border: 0;
+  outline: 0;
+
+  /* the "border" */
+  box-shadow: inset 0 0 0 1px rgba(242,169,59,0.98);
+
+  /* small radius = fewer corner artifacts */
+  border-radius: 2px;
+
+  opacity: 1;
+}
+
+.thunar rubberband:backdrop,
+.thunar iconview.view rubberband:backdrop,
+.thunar scrolledwindow.frame.standard-view widget.view rubberband:backdrop,
+.thunar scrolledwindow.frame.standard-view widget.view .rubberband:backdrop {
+  background-image: none;
+  background-color: rgba(242,169,59,0.06);
+  border: 0;
+  outline: 0;
+  box-shadow: inset 0 0 0 1px rgba(242,169,59,0.98);
+  border-radius: 2px;
+  opacity: 1;
+}
+

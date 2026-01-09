@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 75 75">
+  <!-- Speaker wedge -->
+  <path d="M39.389,13.769 L22.235,28.606 L6,28.606 L6,47.699 L21.989,47.699 L39.389,62.75 L39.389,13.769z"
+        style="stroke:#f2a93b;stroke-width:3;stroke-linejoin:round;fill:#f2a93b;"/>
+  <!-- Cross for mute -->
+  <line x1="50" y1="25" x2="68" y2="50"
+        style="stroke:#ff4444;stroke-width:4;stroke-linecap:round"/>
+  <line x1="68" y1="25" x2="50" y2="50"
+        style="stroke:#ff4444;stroke-width:4;stroke-linecap:round"/>
+</svg>
+

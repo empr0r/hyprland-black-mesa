@@ -1,0 +1,460 @@
+**General Configuration**
+
+
+1. **Global Definitions:**
+   - Sources global Bash configurations if available.
+
+
+2. **Bash Completion:**
+   - Enables bash programmable completion features if the completion files are found.
+
+
+3. **History Settings:**
+   - **HISTFILESIZE:** Sets the maximum number of lines in the history file.
+   - **HISTSIZE:** Sets the number of commands to remember in the current session.
+   - **HISTCONTROL:** Prevents duplicates and commands starting with a space from being saved.
+   - **shopt -s checkwinsize:** Updates LINES and COLUMNS variables based on the current window size.
+   - **shopt -s histappend:** Appends history lines to the history file, rather than overwriting it.
+
+
+4. **Terminal Settings:**
+   - **stty -ixon:** Allows `Ctrl-S` for history navigation.
+   - **bind "set completion-ignore-case on":** Makes auto-completion case-insensitive.
+   - **bind "set show-all-if-ambiguous On":** Shows auto-completion list automatically.
+
+
+5. **Editor Configuration:**
+   - **EDITOR and VISUAL:** Sets default text editor to nano.
+   - **alias snano:** Provides a shortcut for editing files with `sudo` using nano.
+
+
+6. **Color and Formatting:**
+   - **CLICOLOR and LS_COLORS:** Enables color for `ls` command and other outputs.
+   - **GREP_OPTIONS:** Sets color for grep commands.
+   - **LESS_TERMCAP:** Customizes colors for manpages in `less`.
+
+
+---
+
+
+**Alias Commands**
+
+
+# To temporarily bypass an alias, we preceed the command with a \
+# EG: the ls command is aliased, but to use the normal ls command you would type \ls
+
+
+**System Alerts & Editing**
+
+
+**`alert`**
+- **Description**: Sends a notification after a long-running command completes, indicating success or failure.
+- **Usage**: `[command]; alert`
+- **Example**: `sleep 10; alert`
+
+
+**`ebrc`**
+- **Description**: Opens the `.bashrc` file for editing in `nano`.
+- **Usage**: `ebrc`
+
+
+**`hlp`**
+- **Description**: Displays the `.bashrc_help` file using `less`.
+- **Usage**: `hlp`
+
+
+**`da`**
+- **Description**: Shows the current date and time in a custom format.
+- **Usage**: `da`
+
+
+---
+
+
+**File Management**
+
+
+**`cp`**
+- **Description**: Copies files interactively, prompting for confirmation before overwriting files.
+- **Usage**: `cp [source] [destination]`
+
+
+**`mv`**
+- **Description**: Moves or renames files with confirmation before overwriting.
+- **Usage**: `mv [source] [destination]`
+
+
+**`rm`**
+- **Description**: Removes files interactively with verbose output.
+- **Usage**: `rm [file]`
+
+
+**`mkdir`**
+- **Description**: Creates directories, including parent directories if they do not exist.
+- **Usage**: `mkdir [directory]`
+
+
+---
+
+
+**Directory Navigation**
+
+
+**`home`**
+- **Description**: Navigates to the home directory.
+- **Usage**: `home`
+
+
+**`cd..`, `..`, `...`, `....`, `.....`**
+- **Description**: Navigates up one or more directory levels from the current location.
+- **Usage**: `cd..`, `...`, etc.
+
+
+**`bd`**
+- **Description**: Changes to the previous working directory.
+- **Usage**: `bd`
+
+
+---
+
+
+**Listing and Display**
+
+
+**`la`**
+- **Description**: Lists all files, including hidden ones.
+- **Usage**: `la`
+
+
+**`ls`**
+- **Description**: Lists files with color and extensions.
+- **Usage**: `ls`
+
+
+**`ll`**
+- **Description**: Displays long format listing with file sizes.
+- **Usage**: `ll`
+
+
+**`lf`**
+- **Description**: Lists only files.
+- **Usage**: `lf`
+
+
+**`ldir`**
+- **Description**: Lists only directories.
+- **Usage**: `ldir`
+
+
+---
+
+
+**Permissions Management**
+
+
+**`mx`**
+- **Description**: Makes the specified file(s) executable for all users.
+- **Usage**: `mx [file]`
+
+
+**`000`, `644`, `666`, `755`, `777`**
+- **Description**: Recursively changes file permissions.
+- **Usage**: `[permission] [directory]`
+- **Example**: `755 [directory]`
+
+
+---
+
+
+**Network Management**
+
+
+**`ipview`**
+- **Description**: Displays current network connections to the server on port 80.
+- **Usage**: `ipview`
+
+
+**`openports`**
+- **Description**: Shows open ports and the corresponding processes.
+- **Usage**: `openports`
+
+
+---
+
+
+**Search Functions**
+
+
+**`h`**
+- **Description**: Searches command history for a specified keyword.
+- **Usage**: `h [keyword]`
+
+
+**`p`**
+- **Description**: Searches running processes for a specified keyword.
+- **Usage**: `p [keyword]`
+
+
+**`f`**
+- **Description**: Searches for files in the current directory.
+- **Usage**: `f [filename]`
+
+
+---
+
+
+**System Reboots**
+
+
+**`rebootsafe`**
+- **Description**: Reboots the system safely using `shutdown`.
+- **Usage**: `rebootsafe`
+
+
+**`rebootforce`**
+- **Description**: Forces an immediate system reboot.
+- **Usage**: `rebootforce`
+
+
+---
+
+
+**Disk Management**
+
+
+**`diskspace`**
+- **Description**: Displays disk usage of all files in the current directory.
+- **Usage**: `diskspace`
+
+
+**`folders`**
+- **Description**: Shows the size of directories in the current folder.
+- **Usage**: `folders`
+
+
+**`folderssort`**
+- **Description**: Sorts directories by size.
+- **Usage**: `folderssort`
+
+
+**`mountedinfo`**
+- **Description**: Shows information about mounted filesystems, including size and type.
+- **Usage**: `mountedinfo`
+
+
+---
+
+
+**Archiving**
+
+
+**`mktar`, `mkbz2`, `mkgz`**
+- **Description**: Creates `.tar`, `.tar.bz2`, or `.tar.gz` archives.
+- **Usage**: `[command] [archive_name] [files]`
+- **Example**: `mktar archive.tar file1 file2`
+
+
+**`untar`, `unbz2`, `ungz`**
+- **Description**: Extracts `.tar`, `.tar.bz2`, or `.tar.gz` archives.
+- **Usage**: `[command] [archive_name]`
+- **Example**: `untar archive.tar`
+
+
+---
+
+
+**Miscellaneous**
+
+
+**`cls`**
+- **Description**: Clears the terminal screen.
+- **Usage**: `cls`
+
+
+**`tree`**
+- **Description**: Shows the directory structure in a tree format.
+- **Usage**: `tree`
+
+
+**`logs`**
+- **Description**: Tails all log files in `/var/log`.
+- **Usage**: `logs`
+
+
+**`sha1`**
+- **Description**: Calculates the SHA1 hash of a file.
+- **Usage**: `sha1 [file]`
+
+
+---
+
+
+**SPECIAL FUNCTIONS**
+
+
+**Filesystem & Directory Management**
+
+
+**`cpg`**
+- **Description**: Copies the specified file to the given directory and changes to that directory if it exists.
+- **Usage**: `cpg [file] [directory]`
+
+
+**`mkdirg`**
+- **Description**: Creates the specified directory (including any necessary parent directories) and changes to it.
+- **Usage**: `mkdirg [directory]`
+
+
+**`mvg`**
+- **Description**: Moves the specified file to the given directory and changes to that directory if it exists.
+- **Usage**: `mvg [file] [directory]`
+
+
+**`pwdtail`**
+- **Description**: Displays the last two fields of the current working directory.
+- **Usage**: `pwdtail`
+
+
+**`up`**
+- **Description**: Moves up a specified number of directories from the current location.
+- **Usage**: `up [number_of_directories]`
+
+
+---
+
+
+**Networking**
+
+
+**`netinfo`**
+- **Description**: Displays current network information including IP addresses and network interfaces.
+- **Usage**: `netinfo`
+
+
+**`whatsmyip`**
+- **Description**: Displays internal IP addresses for Ethernet and Wi-Fi interfaces, and the external IP address.
+- **Usage**: `whatsmyip` or `whatmypc` or `whatismypc`
+
+
+---
+
+
+**System Information**
+
+
+**`apacheconfig`**
+- **Description**: Opens the Apache configuration file for editing. Searches common configuration file locations.
+- **Usage**: `apacheconfig`
+
+
+**`apachelog`**
+- **Description**: Displays Apache logs using `multitail`. Automatically navigates to the appropriate log directory based on Apache configuration.
+- **Usage**: `apachelog`
+
+
+**`distro`**
+- **Description**: Shows the current Linux distribution based on the contents of various distribution release files.
+- **Usage**: `distro`
+
+
+**`mysqlconfig`**
+- **Description**: Opens the MySQL configuration file (`my.cnf`) for editing. Searches common configuration file locations.
+- **Usage**: `mysqlconfig`
+
+
+**`phpconfig`**
+- **Description**: Opens the PHP configuration file (`php.ini`) for editing. Searches common configuration file locations.
+- **Usage**: `phpconfig`
+
+
+**`ver`**
+- **Description**: Displays the version information of the current Linux distribution by checking common version files.
+- **Usage**: `ver`
+
+
+**`whatsmypc`**
+- **Description**: Displays a comprehensive report on the system’s hardware, including CPU, GPU, memory, storage, motherboard, network, and audio information.
+- **Usage**: `whatsmypc` or `whatmypc` or `whatismypc`
+
+
+---
+
+
+**Text Processing & File Operations**
+
+
+**`cpp`**
+- **Description**: The `cpp` function copies a file to a specified destination directory while displaying a progress bar to indicate the copy status.
+- **Usage**: `cpp [file]`
+
+
+**`extract`**
+- **Description**: Extracts any of the specified archives. Handles various formats including `.tar.bz2`, `.zip`, `.rar`, `.7z`, and others. Outputs an error message if the extraction fails or if the file type is not supported.
+- **Usage**: `extract [archive1 archive2 ...]`
+
+
+**`ftext`**
+- **Description**: Searches for the specified text string in all files within the current directory. The search is case-insensitive and recursive. Results include filenames, line numbers, and matching lines, displayed using `less`.
+- **Usage**: `ftext [tags] [search_string]`
+
+	 -i case-insensitive
+	 -I ignore binary files
+	 -H causes filename to be printed
+	 -r recursive search
+	 -n causes line number to be printed
+	 optional: -F treat search term as a literal, not a regular expression
+	 optional: -l only print filenames and not the matching lines ex. grep -irl "$1" *
+
+
+**`trim`**
+- **Description**: Trims leading and trailing spaces from the input string.
+- **Usage**: `trim [string]`
+
+
+---
+
+
+**Encryption & Hashing**
+
+
+**`cipher`**
+- **Description**: Performs various encryption and hashing operations on the input string. Supported commands include `rot13`, `hash`, `md5`, `sha1`, `base64`, `aes`, and `hex`. To decrypt Base64, AES and hex use the '-d' tag. For AES encryption/decryption, prompts for a password and supports the '-iter' tag for specifying the number of iterations.
+- **Usage**: `cipher [command] [tags] [string]`
+- **Example**: `cipher aes -d [string]`
+
+
+---
+
+
+**Package Management**
+
+
+**`aur`**
+- **Description**: Detects the available Aur Helper and installs the specified package
+- **Usage**: `[command] [package_name]
+- **Example**: `aur asciiquarium`
+
+
+**`download`**
+- **Description**: Detects the active package manager and installs the specified package. Supports apt, dnf, yum, pacman, zypper, xbps, emerge, nix, guix, slapt, slackpkg, and pkg
+- **Usage**: `[command] [package_name]
+- **Example**: `download tree`
+
+
+**`update`**
+- **Description**: Detects the active package manager and updates/upgrades the system
+- **Usage**: `update`
+
+---
+
+**Miscellaneous**
+
+
+**`install_bashrc_support`**
+- **Description**: Automatically installs necessary support files and packages for the `.bashrc` configuration based on the detected Linux distribution.
+- **Usage**: `install_bashrc_support`
+
+
+**`sfc`**
+- **Description**: Performs a series of checks to ensure filesystem integrity and verify installed package integrity. Also installs and checks AIDE for file integrity monitoring.
+- **Usage**: `sfc`

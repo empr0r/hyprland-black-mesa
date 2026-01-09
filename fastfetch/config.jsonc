@@ -1,0 +1,60 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+
+  "logo": {
+    "type": "data-raw",
+    "source": "\u001b[1;33m           .-;+$XHHHHHHX$+;-.\n        ,;X@@X%/;=----=:/%X@@X/,\n      =$@@%=.              .=+H@X:\n    -XMX:                      =XMX=\n   /@@:                          =H@+\n  %@X,                            .$@$\n +@X.                               $@%\n-@@,                                .@@=\n%@%                                  +@$\nH@:                                  :@H\nH@:         :HHHHHHHHHHHHHHHHHHX,    =@H\n%@%         ;@M@@@@@@@@@@@@@@@@@H-   +@$\n=@@,        :@@@@@@@@@@@@@@@@@@@@@= .@@:\n +@X        :@@@@@@@@@@@@@@@M@@@@@@:%@%\n  $@$,      ;@@@@@@@@@@@@@@@@@M@@@@@@$.\n   +@@HHHHHHH@@@@@@@@@@@@@@@@@@@@@@@+\n    =X@@@@@@@@@@@@@@@@@@@@@@@@@@@@X=\n      :$@@@@@@@@@@@@@@@@@@@M@@@@$:\n        ,;$@@@@@@@@@@@@@@@@@@X/-\n           .-;+$XXHHHHHX$+;-.\u001b[0m",
+    "position": "left",
+    "padding": { "top": 0, "left": 0, "right": 4 },   // 1 “tab” between logo and info
+    "printRemaining": false,
+    "preserveAspectRatio": false
+  },
+
+  "display": {
+    "separator": " → ",
+    "disableLinewrap": true,
+    "brightColor": true,
+    "key": { "width": 0, "paddingLeft": 0, "type": "string" }
+  },
+
+  "general": { "thread": true, "processingTimeout": 5000, "detectVersion": true },
+
+  "modules": [
+    // ── TOP vertical padding (3 lines) to center against 20-line logo
+    { "type": "custom", "format": "\n" },
+
+    // Title
+    { "type": "title", "key": " ", "keyIcon": "" },
+
+    // 34-char rule
+    { "type": "separator", "string": "─", "times": 34 },
+
+    // Group 1 — OS / Kernel / Packages (real values)
+    { "type": "os",       "keyIcon": "", "key": "OS" },
+    { "type": "kernel",   "keyIcon": "", "key": "VER" },
+    { "type": "packages", "keyIcon": "󰏖", "key": "PKG", "combined": false },
+
+    { "type": "separator", "string": "─", "times": 34 },
+
+    // Group 2 — Hyprland-friendly
+    { "type": "wm",        "keyIcon": "", "key": "WM" },
+    { "type": "shell",     "keyIcon": "", "key": "SHL" },
+    { "type": "terminal",  "keyIcon": "", "key": "TERM" },
+
+    { "type": "separator", "string": "─", "times": 34 },
+
+    // Group 3 — CPU / GPU / MEM
+    { "type": "cpu",     "keyIcon": "", "key": "CPU", "temp": false, "showPeCoreCount": false },
+    { "type": "gpu",     "keyIcon": "󰾲", "key": "GPU", "temp": false, "driverSpecific": false, "detectionMethod": "pci" },
+    { "type": "memory",  "keyIcon": "", "key": "MEM" },
+
+    { "type": "custom", "format": "\n" },
+
+    // Colors bar
+    { "type": "colors", "key": " ", "keyIcon": "", "symbol": "block", "paddingLeft": 0,
+      "block": { "width": 3, "range": [0, 15] } },
+
+    // ── BOTTOM vertical padding (3 lines) to complete centering
+    { "type": "custom", "format": "\n\n\n" }
+  ]
+}
