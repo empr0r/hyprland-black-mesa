@@ -131,23 +131,7 @@ Clone the repo:
 git clone <repo-url> ~/dotfiles
 cd ~/dotfiles
 ````
-
-Run the installer:
-
-```sh
-./scripts/install.sh
-```
-
-The script will:
-
-* Install only packages required by this repository
-* Symlink configs into `~/.config`
-* Install ReGreet configs into `/etc/greetd`
-* Enable and start `greetd`
-
-Reboot when finished.
-
-If something breaks, you’re expected to read the script and fix it.
+And throw the folders in the places they are supposed to go.
 
 ---
 
