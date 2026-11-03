@@ -15,22 +15,24 @@
    - **HISTCONTROL:** Prevents duplicates and commands starting with a space from being saved.
    - **shopt -s checkwinsize:** Updates LINES and COLUMNS variables based on the current window size.
    - **shopt -s histappend:** Appends history lines to the history file, rather than overwriting it.
+   - **Prompt hook:** Captures the last command status, renders the prompt, then appends new history. Numeric exit statuses are authoritative; descriptions identify shell conventions rather than assuming errno meanings.
 
 
 4. **Terminal Settings:**
-   - **stty -ixon:** Allows `Ctrl-S` for history navigation.
+   - **stty -ixon:** Disables software flow control so Ctrl-S does not freeze terminal output.
    - **bind "set completion-ignore-case on":** Makes auto-completion case-insensitive.
    - **bind "set show-all-if-ambiguous On":** Shows auto-completion list automatically.
 
 
 5. **Editor Configuration:**
-   - **EDITOR and VISUAL:** Sets default text editor to nano.
-   - **alias snano:** Provides a shortcut for editing files with `sudo` using nano.
+   - **EDITOR and VISUAL:** Selects Neovim (`nvim`).
+   - **edit / sedit:** Runs `$EDITOR`, with `sudo` for `sedit`.
+   - **ebrc:** Opens `~/.bashrc` in `$EDITOR`.
 
 
 6. **Color and Formatting:**
    - **CLICOLOR and LS_COLORS:** Enables color for `ls` command and other outputs.
-   - **GREP_OPTIONS:** Sets color for grep commands.
+   - **GREP_OPTIONS:** The deprecated export is commented out; the variable is unset after defining the `grep` alias.
    - **LESS_TERMCAP:** Customizes colors for manpages in `less`.
 
 
@@ -54,7 +56,7 @@
 
 
 **`ebrc`**
-- **Description**: Opens the `.bashrc` file for editing in `nano`.
+- **Description**: Opens the `.bashrc` file in `$EDITOR` (currently Neovim).
 - **Usage**: `ebrc`
 
 
@@ -127,7 +129,7 @@
 
 
 **`ls`**
-- **Description**: Lists files with color and extensions.
+- **Description**: Lists files, including hidden entries, with color and file-type indicators.
 - **Usage**: `ls`
 
 
@@ -332,8 +334,8 @@
 
 
 **`whatsmyip`**
-- **Description**: Displays internal IP addresses for Ethernet and Wi-Fi interfaces, and the external IP address.
-- **Usage**: `whatsmyip` or `whatmypc` or `whatismypc`
+- **Description**: Looks up internal addresses on `eth0` and `wlan0`, then queries `ifconfig.me` for the external address. Interface names are currently hardcoded.
+- **Usage**: `whatsmyip`, `whatip`, `whatmyip`, or `whatismyip`
 
 
 ---
@@ -374,7 +376,7 @@
 
 **`whatsmypc`**
 - **Description**: Displays a comprehensive report on the system’s hardware, including CPU, GPU, memory, storage, motherboard, network, and audio information.
-- **Usage**: `whatsmypc` or `whatmypc` or `whatismypc`
+- **Usage**: `whatsmypc`, `whatpc`, `whatmypc`, or `whatismypc`
 
 
 ---
@@ -384,8 +386,8 @@
 
 
 **`cpp`**
-- **Description**: The `cpp` function copies a file to a specified destination directory while displaying a progress bar to indicate the copy status.
-- **Usage**: `cpp [file]`
+- **Description**: Copies a file byte-for-byte using Python 3, with a progress bar on terminals. Publishes the completed copy atomically; failed copies leave an existing destination intact. Rejects same-file copies and destination symlinks. An existing regular file is replaced on success (other hard links to its old inode are unchanged). New files respect the umask; an existing destination keeps its permission bits. Extended attributes, ACLs, timestamps and ownership are not preserved.
+- **Usage**: `cpp [file] [directory]`
 
 
 **`extract`**
@@ -395,7 +397,8 @@
 
 **`ftext`**
 - **Description**: Searches for the specified text string in all files within the current directory. The search is case-insensitive and recursive. Results include filenames, line numbers, and matching lines, displayed using `less`.
-- **Usage**: `ftext [tags] [search_string]`
+- **Usage**: `ftext "search pattern"`
+- **Options**: The flags below are built into the function; it does not accept separate flag arguments. Quote patterns containing spaces.
 
 	 -i case-insensitive
 	 -I ignore binary files
@@ -418,9 +421,9 @@
 
 
 **`cipher`**
-- **Description**: Performs various encryption and hashing operations on the input string. Supported commands include `rot13`, `hash`, `md5`, `sha1`, `base64`, `aes`, and `hex`. To decrypt Base64, AES and hex use the '-d' tag. For AES encryption/decryption, prompts for a password and supports the '-iter' tag for specifying the number of iterations.
-- **Usage**: `cipher [command] [tags] [string]`
-- **Example**: `cipher aes -d [string]`
+- **Description**: Performs various encryption and hashing operations on the input string. Supported commands include `rot13`, `hash`, `md5`, `sha1`, `base64`, `aes`, and `hex`. To decrypt Base64, AES and hex use the '-d' tag. For AES encryption/decryption, prompts for a password and supports `-i COUNT` for the PBKDF2 iteration count (default 10000). Place `-d` before `-i` when using both.
+- **Usage**: `cipher MODE [-d] [-i COUNT] "input"`
+- **Example**: `cipher aes -d -i 50000 "encrypted input"`
 
 
 ---
@@ -431,13 +434,13 @@
 
 **`aur`**
 - **Description**: Detects the available Aur Helper and installs the specified package
-- **Usage**: `[command] [package_name]
+- **Usage**: `aur PACKAGE`
 - **Example**: `aur asciiquarium`
 
 
 **`download`**
 - **Description**: Detects the active package manager and installs the specified package. Supports apt, dnf, yum, pacman, zypper, xbps, emerge, nix, guix, slapt, slackpkg, and pkg
-- **Usage**: `[command] [package_name]
+- **Usage**: `download PACKAGE`
 - **Example**: `download tree`
 
 
@@ -456,5 +459,12 @@
 
 
 **`sfc`**
-- **Description**: Performs a series of checks to ensure filesystem integrity and verify installed package integrity. Also installs and checks AIDE for file integrity monitoring.
+- **Description**: Validates a block device (resolving symlinks), refuses mounted devices/children and unknown mount state, then runs `fsck -M -f`. Cancellation, validation failures, or fsck statuses requiring further action stop the sequence. Check the root filesystem offline from a live/rescue environment. Successful filesystem checks proceed to package checks, then run `sudo aide --check` against the configured trusted baseline. It does not install AIDE, initialize a database, or accept changes to a baseline. Missing AIDE or a missing baseline is reported rather than silently initialized.
 - **Usage**: `sfc`
+- **Baseline management**: Install/configure AIDE separately. Initializing a trusted baseline and reviewing/promoting an updated baseline are deliberate administration steps outside `sfc`; use the database paths from your AIDE configuration.
+
+
+**`cpu` / prompt CPU indicator**
+- **Description**: Reports aggregate CPU activity between samples in the current shell, using `/proc/stat` counter differences. Includes nice, IRQ, softIRQ and steal time; treats idle and I/O wait as idle and avoids double-counting guest time. Updates at each prompt without sleeping.
+- **Usage**: `cpu`
+- **Sampling**: The first sample, a zero-length interval, or reset/invalid counters show `--`. Each shell has its own baseline; running `cpu` directly also advances that shell's sample. Re-sourcing `.bashrc` resets the baseline.

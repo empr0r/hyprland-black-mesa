@@ -35,11 +35,11 @@
 
 
 // --- Battery ---
-    "custom/batt": {
-        "exec": "~/.config/waybar/scripts/batt_status.sh",
-        "return-type": "json",
-        "interval": 1
-    },
+//    "custom/batt": {
+//        "exec": "~/.config/waybar/scripts/batt_status.sh",
+//       "return-type": "json",
+//        "interval": 1
+//    },
 
 
 

@@ -1,5 +1,5 @@
-# ~/.config/waybar/scripts/vol_status.sh
 #!/usr/bin/env bash
+# ~/.config/waybar/scripts/vol_status.sh
 set -euo pipefail
 
 # Ensure predictable output

@@ -1,0 +1,13 @@
+{
+  "hypr": ["hyprland", "awww", "mako", "hyprpolkitagent", "grim", "slurp", "swappy", "pipewire", "wireplumber", "pipewire-pulse", "libnotify", "procps-ng", "util-linux", "coreutils", "dbus", "bash", "kitty", "wofi", "thunar"],
+  "waybar": ["waybar", "libpulse", "python", "networkmanager", "iproute2", "iw", "ethtool"],
+  "wofi": ["wofi", "ttf-terminus-nerd", "terminus-font", "noto-fonts"],
+  "kitty": ["kitty"],
+  "fastfetch": ["fastfetch"],
+  "gtk": ["gtk3", "ttf-terminus-nerd", "terminus-font"],
+  "thunar": ["thunar", "xfconf"],
+  "portals": ["xdg-desktop-portal", "xdg-desktop-portal-hyprland", "xdg-desktop-portal-gtk"],
+  "shell": ["bash", "bash-completion", "python", "neovim", "coreutils", "util-linux", "procps-ng", "grep", "sed", "gawk", "findutils", "git", "less", "curl", "openssl"],
+  "electron": [],
+  "greetd": ["greetd", "greetd-regreet", "cage", "ttf-terminus-nerd", "terminus-font"]
+}

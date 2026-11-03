@@ -31,7 +31,7 @@ shopt -s checkwinsize
 
 # Causes bash to append to history instead of overwriting it so if you start a new terminal, you have old session history
 shopt -s histappend
-PROMPT_COMMAND='history -a'
+# The prompt hook below appends history after capturing the command status.
 
 # Allow ctrl-S for history navigation (with ctrl-R)
 stty -ixon
@@ -625,54 +625,72 @@ whatsmypc() {
 
 # Text Processing & File Operations
 
-# Copy file with a progress bar
+# Copy a file with progress; publish only after the complete binary copy succeeds.
 cpp() {
-    src="$1"
-    dest="$2"
-
-    # Ensure destination directory exists
-    if [ ! -d "$dest" ]; then
-        echo "Destination directory does not exist: $dest"
-        return 1
+    if [[ $# -ne 2 ]]; then
+        printf 'Usage: cpp [file] [directory]\n' >&2
+        return 2
     fi
+    command python3 - "$1" "$2" <<'PYCPP'
+import os
+from pathlib import Path
+import stat
+import sys
+import tempfile
+import time
 
-    # Get the file size for progress calculation
-    total_size=$(stat --format="%s" "$src")
-    copied_size=0
-    block_size=4096
+source, directory = map(Path, sys.argv[1:])
+temporary = None
+try:
+    if not source.is_file():
+        raise ValueError(f"Not a regular file: {source}")
+    if not directory.is_dir():
+        raise ValueError(f"Destination directory does not exist: {directory}")
+    target = directory / source.name
+    if target.is_symlink():
+        raise ValueError(f"Destination is a symlink; choose an explicit destination: {target}")
+    if target.exists():
+        if source.samefile(target):
+            raise ValueError("Source and destination are the same file")
+        if not target.is_file() or not os.access(target, os.W_OK):
+            raise ValueError(f"Destination is not a writable regular file: {target}")
+        mode = stat.S_IMODE(target.stat().st_mode) & 0o777
+    else:
+        mask = os.umask(0)
+        os.umask(mask)
+        mode = stat.S_IMODE(source.stat().st_mode) & 0o777 & ~mask
 
-    # Open source and destination files
-    exec 3<"$src"
-    exec 4>"$dest/$(basename "$src")"
-
-    # Copy with progress display
-    while true; do
-        # Read a block from the source file
-        read -u 3 -n $block_size data
-        if [ $? -ne 0 ]; then
-            break
-        fi
-
-        # Write the block to the destination file
-        echo -n "$data" >&4
-
-        # Update copied size
-        copied_size=$((copied_size + block_size))
-
-        # Calculate progress
-        percent=$((copied_size * 100 / total_size))
-        printf "\r%3d%% [%-50s]" $percent $(printf "%0.s=" $(seq 1 $((percent / 2))))
-
-        if [ $copied_size -ge $total_size ]; then
-            break
-        fi
-    done
-
-    # Close file descriptors
-    exec 3<&-
-    exec 4<&-
-
-    echo -e "\nCopy completed!"
+    with source.open('rb') as incoming:
+        total = os.fstat(incoming.fileno()).st_size
+        copied, last_update = 0, 0.0
+        fd, temporary = tempfile.mkstemp(prefix='.cpp-', dir=directory)
+        with os.fdopen(fd, 'wb') as outgoing:
+            while chunk := incoming.read(1024 * 1024):
+                outgoing.write(chunk)
+                copied += len(chunk)
+                now = time.monotonic()
+                if sys.stderr.isatty() and now - last_update >= 0.1:
+                    percent = min(100, copied * 100 // max(total, 1))
+                    print(f"\r{percent:3d}% [{'=' * (percent // 2):<50}]", end='', file=sys.stderr, flush=True)
+                    last_update = now
+            outgoing.flush()
+            os.fchmod(outgoing.fileno(), mode)
+            os.fsync(outgoing.fileno())
+        os.replace(temporary, target)
+        temporary = None
+    if sys.stderr.isatty():
+        print(f"\r100% [{'=' * 50}]", file=sys.stderr)
+    print("Copy completed!")
+except (OSError, ValueError) as error:
+    print(f"\nCopy failed: {error}", file=sys.stderr)
+    sys.exit(1)
+except KeyboardInterrupt:
+    print("\nCopy cancelled.", file=sys.stderr)
+    sys.exit(130)
+finally:
+    if temporary is not None:
+        os.unlink(temporary)
+PYCPP
 }
 
 # Extracts any archive(s) (if unp isn't installed)
@@ -997,11 +1015,62 @@ install_bashrc_support() {
 
 
 sfc() {
-    # Function to check and repair the filesystem
+    # Only offer repair after verifying an unmounted block device.
     fsck_check() {
-        lsblk
-        read -p "Enter the partition (e.g., /dev/sdXn) to check with fsck: " partition
-        sudo fsck -f "$partition"
+        local partition device_ids mount_ids mountpoints device_id mount_id tool
+        local fsck_status=0
+        for tool in readlink lsblk findmnt fsck; do
+            if ! command -v "$tool" >/dev/null 2>&1; then
+                printf 'Cannot verify filesystem safety: missing %s.\n' "$tool" >&2
+                return 1
+            fi
+        done
+        lsblk || return 1
+        read -r -p "Enter the partition (e.g., /dev/sdXn) to check with fsck: " partition || return 1
+        if [[ -z "$partition" ]]; then
+            printf '%s\n' 'Filesystem check cancelled.' >&2
+            return 1
+        fi
+        partition=$(readlink -e -- "$partition") || {
+            printf '%s\n' 'Device does not exist; no filesystem check was run.' >&2
+            return 1
+        }
+        if ! test -b "$partition"; then
+            printf 'Not a block device: %s\n' "$partition" >&2
+            return 1
+        fi
+        # Include child partitions and device-mapper holders, not only the parent.
+        device_ids=$(lsblk --list --noheadings --output MAJ:MIN -- "$partition") || return 1
+        mountpoints=$(lsblk --list --noheadings --output MOUNTPOINTS -- "$partition") || return 1
+        mount_ids=$(findmnt --kernel --list --noheadings --output MAJ:MIN) || {
+            printf '%s\n' 'Cannot read the mount table; no filesystem check was run.' >&2
+            return 1
+        }
+        if [[ -z "${device_ids//[[:space:]]/}" || -z "${mount_ids//[[:space:]]/}" ]]; then
+            printf '%s\n' 'Cannot establish device/mount state; no filesystem check was run.' >&2
+            return 1
+        fi
+        if [[ -n "${mountpoints//[[:space:]]/}" ]]; then
+            printf '%s\n' 'Device or a child is mounted/in use. Unmount it first; check the root filesystem from a live/rescue environment.' >&2
+            return 1
+        fi
+        while read -r device_id; do
+            [[ "$device_id" =~ ^[0-9]+:[0-9]+$ ]] || return 1
+            while read -r mount_id; do
+                [[ "$mount_id" =~ ^[0-9]+:[0-9]+$ ]] || return 1
+                if [[ "$device_id" == "$mount_id" ]]; then
+                    printf '%s\n' 'Device or a child is mounted. Unmount it first; check the root filesystem from a live/rescue environment.' >&2
+                    return 1
+                fi
+            done <<< "$mount_ids"
+        done <<< "$device_ids"
+        # Recheck through fsck itself, including after a possible sudo password wait.
+        sudo fsck -M -f -- "$partition" || fsck_status=$?
+        case "$fsck_status" in
+            0|1) return 0 ;; # Clean, or errors corrected.
+            *) printf 'fsck returned %s; stopping sfc here.\n' "$fsck_status" >&2
+               return "$fsck_status" ;;
+        esac
     }
 
     # Function to verify the integrity of installed packages
@@ -1021,38 +1090,18 @@ sfc() {
         fi
     }
 
-    # Function to check and install AIDE if not already installed
+    # Compare against the existing trusted baseline; never create/promote one here.
     aide_check() {
         if ! command -v aide &> /dev/null; then
-            echo "AIDE is not installed. Installing AIDE..."
-            if command -v paru &> /dev/null; then
-                paru -S --skipreview aide
-            elif command -v yay &> /dev/null; then
-                yay -S aide
-            elif command -v apt &> /dev/null; then
-                sudo apt update && sudo apt install aide
-            elif command -v emerge &> /dev/null; then
-                sudo emerge --ask aide
-            elif command -v slackpkg &> /dev/null; then
-                sudo slackpkg update && sudo slackpkg install aide
-            elif command -v dnf &> /dev/null; then
-                sudo dnf install aide
-            else
-                echo "Unsupported package manager. Please add support for your system."
-                return
-            fi
-            sudo aide --init
-            sudo mv /var/lib/aide/aide.db.new.gz /var/lib/aide/aide.db.gz
-        else
-            echo "AIDE is already installed."
-            sudo aide --init
-            sudo mv /var/lib/aide/aide.db.new.gz /var/lib/aide/aide.db.gz
+            printf '%s\n' 'AIDE is not installed. Install it and deliberately establish a trusted baseline before checking.' >&2
+            return 127
         fi
+        # Let AIDE use its configured database path and report missing baselines.
         sudo aide --check
     }
 
     # Run all checks
-    fsck_check
+    fsck_check || return $?
     read -p "Press Enter to continue to package integrity check..."
     package_check
     read -p "Press Enter to continue to AIDE check..."
@@ -1076,10 +1125,53 @@ cd ()
 
 # Command Prompt Setup
 
-alias cpu="grep 'cpu ' /proc/stat | awk '{usage=(\$2+\$4)*100/(\$2+\$4+\$5)} END {print usage}' | awk '{printf(\"%.1f\n\", \$1)}'"
+# Per-shell CPU samples. Guest time is already included in user/nice counters.
+# Remove the previous alias when re-sourcing this file in an existing terminal.
+unalias cpu 2>/dev/null || true
+unset __bm_cpu_previous_total __bm_cpu_previous_idle
+__bm_cpu_value=--
+__cpu_sample() {
+    local -a counters
+    local index value total=0 idle delta_total delta_idle busy tenths
+    __bm_cpu_value=--
+    if ! read -r -a counters < /proc/stat; then
+        unset __bm_cpu_previous_total __bm_cpu_previous_idle
+        return 0
+    fi
+    if [[ ${counters[0]:-} != cpu || ${#counters[@]} -lt 9 ]]; then
+        unset __bm_cpu_previous_total __bm_cpu_previous_idle
+        return 0
+    fi
+    for ((index=1; index<=8; index++)); do
+        value=${counters[index]}
+        if [[ ! $value =~ ^[0-9]+$ ]]; then
+            unset __bm_cpu_previous_total __bm_cpu_previous_idle
+            return 0
+        fi
+        total=$((total + 10#$value))
+    done
+    idle=$((10#${counters[4]} + 10#${counters[5]}))
+    if [[ -n ${__bm_cpu_previous_total+x} ]]; then
+        delta_total=$((total - __bm_cpu_previous_total))
+        delta_idle=$((idle - __bm_cpu_previous_idle))
+        # Counter resets/zero intervals are unavailable, not a fabricated 0%.
+        if (( delta_total > 0 && delta_idle >= 0 && delta_idle <= delta_total )); then
+            busy=$((delta_total - delta_idle))
+            tenths=$(((busy * 1000 + delta_total / 2) / delta_total))
+            printf -v __bm_cpu_value '%d.%d' "$((tenths / 10))" "$((tenths % 10))"
+        fi
+    fi
+    __bm_cpu_previous_total=$total
+    __bm_cpu_previous_idle=$idle
+}
+cpu() {
+    __cpu_sample
+    printf '%s\n' "$__bm_cpu_value"
+}
+
 function __setprompt
 {
-	local LAST_COMMAND=$? # Must come first!x
+	local LAST_COMMAND=${1:-$?} # Capture before any command changes the status.
 	    function parse_git_branch {
         git branch 2>/dev/null | grep '*' | sed 's/* //'
     }
@@ -1117,275 +1209,14 @@ function __setprompt
 		# PS1="\[${RED}\](\[${LIGHTRED}\]ERROR\[${RED}\])-(\[${LIGHTRED}\]Exit Code \[${WHITE}\]${LAST_COMMAND}\[${RED}\])-(\[${LIGHTRED}\]"
 		PS1="\[${DARKGRAY}\](\[${LIGHTRED}\]ERROR\[${DARKGRAY}\])-(\[${RED}\]Exit Code \[${LIGHTRED}\]${LAST_COMMAND}\[${DARKGRAY}\])-(\[${RED}\]"
 
-		 #elif [ $LAST_COMMAND == ]; then
-			#PS1+=""
-		if [[ $LAST_COMMAND == 1 ]]; then
-			PS1+="General error"
-		elif [ $LAST_COMMAND == 2 ]; then
-			PS1+="Missing keyword, command, or permission problem"
-		elif [ $LAST_COMMAND == 3 ]; then
-			PS1+="Incorrect command line parameters"
-		elif [ $LAST_COMMAND == 4 ]; then
-			PS1+="System call failed"
-		elif [ $LAST_COMMAND == 5 ]; then
-			PS1+="Program is not executable"
-		elif [ $LAST_COMMAND == 6 ]; then
-			PS1+="No such device or address"
-		elif [ $LAST_COMMAND == 7 ]; then
-			PS1+="Argument list too long"
-		elif [ $LAST_COMMAND == 8 ]; then
-			PS1+="Executable format error"
-		elif [ $LAST_COMMAND == 9 ]; then
-			PS1+="Bad file descriptor"
-		elif [ $LAST_COMMAND == 10 ]; then
-			PS1+="No child processes"
-		elif [ $LAST_COMMAND == 11 ]; then
-			PS1+="Resource temporarily unavailable"
-		elif [ $LAST_COMMAND == 12 ]; then
-			PS1+="Insufficient memory"
-		elif [ $LAST_COMMAND == 13 ]; then
-			PS1+="Permission denied"
-		elif [ $LAST_COMMAND == 14 ]; then
-			PS1+="Bad address"
-		elif [ $LAST_COMMAND == 15 ]; then
-			PS1+="Block device required"
-		elif [ $LAST_COMMAND == 16 ]; then
-			PS1+="Device or resource busy"
-		elif [ $LAST_COMMAND == 17 ]; then
-			PS1+="File already exists"
-		elif [ $LAST_COMMAND == 18 ]; then
-			PS1+="Cross-device link not allowed"
-		elif [ $LAST_COMMAND == 19 ]; then
-			PS1+="No such device available"
-		elif [ $LAST_COMMAND == 20 ]; then
-			PS1+="Not a directory"
-		elif [ $LAST_COMMAND == 21 ]; then
-			PS1+="Is a directory"
-		elif [ $LAST_COMMAND == 22 ]; then
-			PS1+="Invalid argument"
-		elif [ $LAST_COMMAND == 23 ]; then
-			PS1+="Too many open files in system"
-		elif [ $LAST_COMMAND == 24 ]; then
-			PS1+="Too many open files"
-		elif [ $LAST_COMMAND == 25 ]; then
-			PS1+="Inappropriate ioctl for device"
-		elif [ $LAST_COMMAND == 26 ]; then
-			PS1+="Text file busy"
-		elif [ $LAST_COMMAND == 27 ]; then
-			PS1+="File too large"
-		elif [ $LAST_COMMAND == 28 ]; then
-			PS1+="No space left on device"
-		elif [ $LAST_COMMAND == 29 ]; then
-			PS1+="Illegal seek operation"
-		elif [ $LAST_COMMAND == 30 ]; then
-			PS1+="Read-only file system"
-		elif [ $LAST_COMMAND == 31 ]; then
-			PS1+="Too many links"
-		elif [ $LAST_COMMAND == 32 ]; then
-			PS1+="Broken pipe"
-		elif [ $LAST_COMMAND == 33 ]; then
-			PS1+="Math argument out of domain"
-		elif [ $LAST_COMMAND == 34 ]; then
-			PS1+="Math result not representable"
-		elif [ $LAST_COMMAND == 35 ]; then
-			PS1+="Resource deadlock avoided"
-		elif [ $LAST_COMMAND == 36 ]; then
-			PS1+="File name too long"
-		elif [ $LAST_COMMAND == 37 ]; then
-			PS1+="No locks available"
-		elif [ $LAST_COMMAND == 38 ]; then
-			PS1+="Function not implemented"
-		elif [ $LAST_COMMAND == 39 ]; then
-			PS1+="Directory not empty"
-		elif [ $LAST_COMMAND == 40 ]; then
-			PS1+="Too many symbolic links"
-		elif [ $LAST_COMMAND == 41 ]; then
-			PS1+="Operation would block"
-		elif [ $LAST_COMMAND == 42 ]; then
-			PS1+="No message of desired type"
-		elif [ $LAST_COMMAND == 43 ]; then
-			PS1+="Identifier removed"
-		elif [ $LAST_COMMAND == 44 ]; then
-			PS1+="Channel number out of range"
-		elif [ $LAST_COMMAND == 45 ]; then
-			PS1+="Level 2 not synchronized"
-		elif [ $LAST_COMMAND == 46 ]; then
-			PS1+="Level 3 halted"
-		elif [ $LAST_COMMAND == 47 ]; then
-			PS1+="Level 3 reset"
-		elif [ $LAST_COMMAND == 48 ]; then
-			PS1+="Link number out of range"
-		elif [ $LAST_COMMAND == 49 ]; then
-			PS1+="Protocol driver not attached"
-		elif [ $LAST_COMMAND == 50 ]; then
-			PS1+="No CSI structure available"
-		elif [ $LAST_COMMAND == 51 ]; then
-			PS1+="Level 2 halted"
-		elif [ $LAST_COMMAND == 52 ]; then
-			PS1+="Invalid exchange"
-		elif [ $LAST_COMMAND == 53 ]; then
-			PS1+="Invalid request descriptor"
-		elif [ $LAST_COMMAND == 54 ]; then
-			PS1+="Exchange full"
-		elif [ $LAST_COMMAND == 55 ]; then
-			PS1+="No anode"
-		elif [ $LAST_COMMAND == 56 ]; then
-			PS1+="Invalid request code"
-		elif [ $LAST_COMMAND == 57 ]; then
-			PS1+="Invalid slot"
-		elif [ $LAST_COMMAND == 58 ]; then
-			PS1+="Bad font file format"
-		elif [ $LAST_COMMAND == 59 ]; then
-			PS1+="Device not a stream"
-		elif [ $LAST_COMMAND == 60 ]; then
-			PS1+="No data available"
-		elif [ $LAST_COMMAND == 61 ]; then
-			PS1+="Timer expired"
-		elif [ $LAST_COMMAND == 62 ]; then
-			PS1+="Out of streams resources"
-		elif [ $LAST_COMMAND == 63 ]; then
-			PS1+="Machine not on the network"
-		elif [ $LAST_COMMAND == 64 ]; then
-			PS1+="Package not installed"
-		elif [ $LAST_COMMAND == 65 ]; then
-			PS1+="Object is remote"
-		elif [ $LAST_COMMAND == 66 ]; then
-			PS1+="Link has been severed"
-		elif [ $LAST_COMMAND == 67 ]; then
-			PS1+="Advertise error"
-		elif [ $LAST_COMMAND == 68 ]; then
-			PS1+="Srmount error"
-		elif [ $LAST_COMMAND == 69 ]; then
-			PS1+="Communication error on send"
-		elif [ $LAST_COMMAND == 70 ]; then
-			PS1+="Protocol error"
-		elif [ $LAST_COMMAND == 71 ]; then
-			PS1+="Multihop attempted"
-		elif [ $LAST_COMMAND == 72 ]; then
-			PS1+="RFS specific error"
-		elif [ $LAST_COMMAND == 73 ]; then
-			PS1+="Bad message"
-		elif [ $LAST_COMMAND == 74 ]; then
-			PS1+="Value too large for defined data type"
-		elif [ $LAST_COMMAND == 75 ]; then
-			PS1+="Name not unique on network"
-		elif [ $LAST_COMMAND == 76 ]; then
-			PS1+="File descriptor in bad state"
-		elif [ $LAST_COMMAND == 77 ]; then
-			PS1+="Remote address changed"
-		elif [ $LAST_COMMAND == 78 ]; then
-			PS1+="Cannot access a needed shared library"
-		elif [ $LAST_COMMAND == 79 ]; then
-			PS1+="Given log file is inaccessible"
-		elif [ $LAST_COMMAND == 80 ]; then
-			PS1+="Bad message queue identifier"
-		elif [ $LAST_COMMAND == 81 ]; then
-			PS1+="Identifier removed from system"
-		elif [ $LAST_COMMAND == 82 ]; then
-			PS1+="No message available on the queue"
-		elif [ $LAST_COMMAND == 83 ]; then
-			PS1+="Device not a stream"
-		elif [ $LAST_COMMAND == 84 ]; then
-			PS1+="Bad message format"
-		elif [ $LAST_COMMAND == 85 ]; then
-			PS1+="Invalid ioctl for device"
-		elif [ $LAST_COMMAND == 86 ]; then
-			PS1+="Timer expired"
-		elif [ $LAST_COMMAND == 87 ]; then
-			PS1+="Out of streams resources"
-		elif [ $LAST_COMMAND == 88 ]; then
-			PS1+="Link has been severed"
-		elif [ $LAST_COMMAND == 89 ]; then
-			PS1+="Advertise error"
-		elif [ $LAST_COMMAND == 90 ]; then
-			PS1+="Srmount error"
-		elif [ $LAST_COMMAND == 91 ]; then
-			PS1+="Communication error on send"
-		elif [ $LAST_COMMAND == 92 ]; then
-			PS1+="Protocol error"
-		elif [ $LAST_COMMAND == 93 ]; then
-			PS1+="Multihop attempted"
-		elif [ $LAST_COMMAND == 94 ]; then
-			PS1+="RFS specific error"
-		elif [ $LAST_COMMAND == 95 ]; then
-			PS1+="Bad message"
-		elif [ $LAST_COMMAND == 96 ]; then
-			PS1+="Value too large for defined data type"
-		elif [ $LAST_COMMAND == 97 ]; then
-			 PS1+="Name not unique on network"
-		elif [ $LAST_COMMAND == 98 ]; then
-			PS1+="File descriptor in bad state"
-		elif [ $LAST_COMMAND == 99 ]; then
-			PS1+="Remote address changed"
-		elif [ $LAST_COMMAND == 100 ]; then
-			PS1+="Network is down"
-		elif [ $LAST_COMMAND == 101 ]; then
-			PS1+="Network unreachable"
-		elif [ $LAST_COMMAND == 102 ]; then
-			PS1+="Connection refused"
-		elif [ $LAST_COMMAND == 103 ]; then
-			PS1+="Connection reset by peer"
-		elif [ $LAST_COMMAND == 104 ]; then
-			PS1+="No buffer space available"
-		elif [ $LAST_COMMAND == 105 ]; then
-			PS1+="Transport endpoint is already connected"
-		elif [ $LAST_COMMAND == 106 ]; then
-			PS1+="Transport endpoint is not connected"
-		elif [ $LAST_COMMAND == 107 ]; then
-			PS1+="Cannot send after transport endpoint shutdown"
-		elif [ $LAST_COMMAND == 108 ]; then
-			PS1+="Too many references: cannot splice"
-		elif [ $LAST_COMMAND == 109 ]; then
-			PS1+="Connection timed out"
-		elif [ $LAST_COMMAND == 110 ]; then
-			PS1+="Connection refused"
-		elif [ $LAST_COMMAND == 111 ]; then
-			PS1+="Host is down"
-		elif [ $LAST_COMMAND == 112 ]; then
-			PS1+="No route to host"
-		elif [ $LAST_COMMAND == 113 ]; then
-			PS1+="Operation already in progress"
-		elif [ $LAST_COMMAND == 114 ]; then
-			PS1+="Operation now in progress"
-		elif [ $LAST_COMMAND == 115 ]; then
-			PS1+="Stale file handle"
-		elif [ $LAST_COMMAND == 116 ]; then
-			PS1+="Structure needs cleaning"
-		elif [ $LAST_COMMAND == 117 ]; then
-			PS1+="Not a XENIX named type file"
-		elif [ $LAST_COMMAND == 118 ]; then
-			PS1+="No XENIX semaphores available"
-		elif [ $LAST_COMMAND == 119 ]; then
-			PS1+="Is a named type file"
-		elif [ $LAST_COMMAND == 126 ]; then
-			PS1+="Permission problem or command not executable"
-		elif [ $LAST_COMMAND == 127 ]; then
-			PS1+="Command not found"
-		elif [ $LAST_COMMAND == 128 ]; then
-			PS1+="Invalid argument to exit"
-		elif [ $LAST_COMMAND == 129 ]; then
-			PS1+="Fatal error signal 1"
-		elif [ $LAST_COMMAND == 130 ]; then
-			PS1+="Script terminated by Control-C"
-		elif [ $LAST_COMMAND == 131 ]; then
-			PS1+="Fatal error signal 3"
-		elif [ $LAST_COMMAND == 132 ]; then
-			PS1+="Fatal error signal 4"
-		elif [ $LAST_COMMAND == 133 ]; then
-			PS1+="Fatal error signal 5"
-		elif [ $LAST_COMMAND == 134 ]; then
-			PS1+="Fatal error signal 6"
-		elif [ $LAST_COMMAND == 135 ]; then
-			PS1+="Fatal error signal 7"
-		elif [ $LAST_COMMAND == 136 ]; then
-			PS1+="Fatal error signal 8"
-		elif [ $LAST_COMMAND == 137 ]; then
-			PS1+="Fatal error signal 9"
-		elif [ $LAST_COMMAND -gt 255 ]; then
-			PS1+="Exit status out of range"
-		else
-			PS1+="$LAST_COMMAND Unknown error code"
-		fi
+        # Exit statuses belong to the program, not the errno table.
+        # Label Bash conventions explicitly: programs can return these numbers too.
+        case "$LAST_COMMAND" in
+            126) PS1+="Command not executable (shell convention)" ;;
+            127) PS1+="Command not found (shell convention)" ;;
+            130) PS1+="Interrupted / SIGINT (shell convention)" ;;
+            *)   PS1+="Program-defined status" ;;
+        esac
 		PS1+="\[${DARKGRAY}\])\[${NOCOLOR}\]\n"
 	else
 		PS1=""
@@ -1393,10 +1224,11 @@ function __setprompt
 
 	# Date
 	PS1+="\[${DARKGRAY}\](\[${CYAN}\]\$(date +%a) $(date +%b-'%-d')" # Date
-	PS1+="${BLUE} $(date +'%-I':%M:%S%P)\[${DARKGRAY}\])-" # Time
+	PS1+="\[${BLUE}\] $(date +'%-I':%M:%S%P)\[${DARKGRAY}\])-" # Time
 
-	# CPU
-	PS1+="(\[${MAGENTA}\]CPU $(cpu)%"
+	# Sample in this shell: command substitution would discard the saved counters.
+	__cpu_sample
+	PS1+="(\[${MAGENTA}\]CPU ${__bm_cpu_value}%"
 
 	# Jobs
 	PS1+="\[${DARKGRAY}\]:\[${MAGENTA}\]\j"
@@ -1447,4 +1279,17 @@ function __setprompt
 	# PS4 is used for tracing a script in debug mode
 	PS4='\[${DARKGRAY}\]+\[${NOCOLOR}\] '
 }
-PROMPT_COMMAND='__setprompt'
+# Keep the user's command status intact while rendering the prompt and saving history.
+__prompt_command() {
+    local last_status=$?
+    __setprompt "$last_status"
+    builtin history -a
+    return "$last_status"
+}
+PROMPT_COMMAND='__prompt_command'
+
+# User-local executables
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac

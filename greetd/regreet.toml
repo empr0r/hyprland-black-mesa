@@ -1,4 +1,3 @@
-
 # /etc/greetd/regreet.toml
 
 [background]
@@ -53,4 +52,3 @@ timezone = "America/New_York"
 
 # Helps avoid layout “jumps”
 label_width = 220
-
