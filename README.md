@@ -19,8 +19,7 @@ HEV amber. Charcoal panels. Scanlines. A keyboard-first workstation built around
 </div>
 
 A minimal, keyboard-first Hyprland setup built for speed, clarity, and control.
-
-This is not a showcase rice.  
+ 
 This is a workstation that prioritizes **visibility, intent, and muscle memory** over softness or novelty.
 
 Everything here exists because it serves a purpose. Nothing is themed “just because.”
