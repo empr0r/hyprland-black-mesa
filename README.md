@@ -1,4 +1,22 @@
-# Hyprland Configuration - Fast. Functional. No Bullshit.
+<div align="center">
+
+<img src="waybar/icons/blackmesa.svg" alt="Black Mesa insignia" width="88" />
+
+# Black Mesa · Hyprland
+
+**Fast. Functional. No Bullshit.**
+
+HEV amber. Charcoal panels. Scanlines. A keyboard-first workstation built around muscle memory.
+
+[![Hyprland](https://img.shields.io/badge/Hyprland-0.57%2B-fa9c1e?logo=hyprland&logoColor=white)](hypr/hyprland.lua)
+[![Platform](https://img.shields.io/badge/Platform-Arch_Linux-1793D1?logo=archlinux&logoColor=white)](#installation)
+[![Configuration](https://img.shields.io/badge/Configuration-Lua-ffcc66?logo=lua&logoColor=black)](hypr/hyprland.lua)
+[![Installer](https://img.shields.io/badge/Installer-Python_3.10%2B-3776AB?logo=python&logoColor=white)](install.sh)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+[Quick start](#quick-start) · [Preview](#preview) · [Keybindings](#keybindings) · [Installation](#installation) · [ReGreet](#regreet) · [Restore](#installer-backups-and-restore)
+
+</div>
 
 A minimal, keyboard-first Hyprland setup built for speed, clarity, and control.
 
@@ -9,14 +27,53 @@ Everything here exists because it serves a purpose. Nothing is themed “just be
 
 Inspired by **Half-Life** and **Black Mesa** - industrial, utilitarian, and hostile to ambiguity.
 
+## Preview
+
+<details open>
+<summary><strong>Desktop overview</strong></summary>
+
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/183aee99-5d09-40e5-ac4a-e8e9249ed6c8" />
+
+</details>
+<details open>
+<summary><strong>Desktop and instrument panel</strong></summary>
+
 <img width="1920" height="1023" alt="image" src="https://github.com/user-attachments/assets/6c2564e7-648d-4eb5-9769-464565c295b8" />
+
+</details>
+<details open>
+<summary><strong>Application detail</strong></summary>
+
 <img width="1009" height="550" alt="image" src="https://github.com/user-attachments/assets/d2924165-9698-41bc-b99c-fb5b48dc6cff" />
+
+</details>
 
 
 ---
+## Quick start
+
+Requires an up-to-date Arch system, **Bash**, **Python 3.10+**, and **Hyprland 0.57+** (installed through the package option if needed).
+
+```bash
+sudo pacman -S --needed git python
+git clone https://github.com/empr0r/hyprland-black-mesa.git
+cd hyprland-black-mesa
+./install.sh --dry-run --packages --greetd
+./install.sh --packages --greetd
+```
+
+The first invocation previews the complete plan. The second installs all exported user components, their Arch dependencies, and the system greeter files. Pacman retains its normal confirmation prompt. See [ReGreet](#regreet) to arrange login-service activation.
+
+> **What gets replaced?** All user components are selected by default, including `.bashrc`, GTK styling, and Thunar preferences. Existing files are backed up first. Use `--skip gtk,thunar,shell` to keep those components or `--only hypr,waybar,wofi,kitty` for a smaller selection.
+
+[Full installation guide](#installation) · [Component list](#installer-component-names) · [Backups and restoration](#installer-backups-and-restore)
+
+---
+
 ## Table of Contents
 
+- [Quick start](#quick-start)
+- [Preview](#preview)
 - [Components](#components)
 - [Keybindings](#keybindings)
   - [Launch / Session](#launch--session)
@@ -81,11 +138,11 @@ Thunar stores its preferences through **xfconf**, so its XML lives under `xfce4/
 
 | Keybind            | Action                     |
 |--------------------|----------------------------|
-| Super + Enter      | Launch terminal (Kitty)    |
-| Super + Space      | App launcher (Wofi)        |
-| Super + E          | Open Thunar                |
-| Super + Shift + Q  | Close active window        |
-| Super + Shift + R  | Reload Hyprland config     |
+| <kbd>Super</kbd> + Enter | Launch terminal (Kitty)    |
+| <kbd>Super</kbd> + Space | App launcher (Wofi)        |
+| <kbd>Super</kbd> + E | Open Thunar                |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + Q | Close active window        |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + R | Reload Hyprland config     |
 
 ---
 
@@ -95,10 +152,10 @@ Thunar stores its preferences through **xfconf**, so its XML lives under `xfce4/
 
 | Keybind      | Action         |
 |--------------|----------------|
-| Super + J    | Focus left     |
-| Super + L    | Focus right    |
-| Super + I    | Focus up       |
-| Super + K    | Focus down     |
+| <kbd>Super</kbd> + J | Focus left     |
+| <kbd>Super</kbd> + L | Focus right    |
+| <kbd>Super</kbd> + I | Focus up       |
+| <kbd>Super</kbd> + K | Focus down     |
 
 ---
 
@@ -106,10 +163,10 @@ Thunar stores its preferences through **xfconf**, so its XML lives under `xfce4/
 
 | Keybind            | Action              |
 |--------------------|---------------------|
-| Super + Shift + J  | Move window left    |
-| Super + Shift + L  | Move window right   |
-| Super + Shift + I  | Move window up      |
-| Super + Shift + K  | Move window down    |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + J | Move window left    |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + L | Move window right   |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + I | Move window up      |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + K | Move window down    |
 
 ---
 
@@ -117,8 +174,8 @@ Thunar stores its preferences through **xfconf**, so its XML lives under `xfce4/
 
 | Keybind            | Action                     |
 |--------------------|----------------------------|
-| Super + F          | Fullscreen (tiled)         |
-| Super + Shift + F  | Toggle floating             |
+| <kbd>Super</kbd> + F | Fullscreen (tiled)         |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + F | Toggle floating             |
 
 Super + F preserves the old `fullscreen, 1` behavior: maximize while keeping gaps and the bar visible.
 
@@ -128,10 +185,10 @@ Super + F preserves the old `fullscreen, 1` behavior: maximize while keeping gap
 
 | Keybind              | Action                      |
 |----------------------|-----------------------------|
-| Super + 1–9          | Switch to workspace 1–9     |
-| Super + 0            | Switch to workspace 10      |
-| Super + Shift + 1–9  | Move window to workspace    |
-| Super + Shift + 0    | Move window to workspace 10 |
+| <kbd>Super</kbd> + 1–9 | Switch to workspace 1–9     |
+| <kbd>Super</kbd> + 0 | Switch to workspace 10      |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + 1–9 | Move window to workspace    |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + 0 | Move window to workspace 10 |
 
 ---
 
@@ -139,8 +196,8 @@ Super + F preserves the old `fullscreen, 1` behavior: maximize while keeping gap
 
 | Keybind        | Action                    |
 |----------------|---------------------------|
-| Print          | Fullscreen → Swappy       |
-| Shift + Print  | Selection → Swappy        |
+| Print | Fullscreen → Swappy       |
+| <kbd>Shift</kbd> + Print | Selection → Swappy        |
 
 ---
 
@@ -150,8 +207,8 @@ Super + F preserves the old `fullscreen, 1` behavior: maximize while keeping gap
 |----------------------|--------------|
 | XF86AudioRaiseVolume | Volume +5%   |
 | XF86AudioLowerVolume | Volume −5%   |
-| XF86AudioMute        | Toggle mute  |
-| XF86AudioMicMute     | Toggle mic   |
+| XF86AudioMute | Toggle mute  |
+| XF86AudioMicMute | Toggle mic   |
 
 ---
 
@@ -159,8 +216,8 @@ Super + F preserves the old `fullscreen, 1` behavior: maximize while keeping gap
 
 | Input               | Action        |
 |---------------------|---------------|
-| Super + Left Click  | Move window   |
-| Super + Right Click | Resize window |
+| <kbd>Super</kbd> + Left Click | Move window   |
+| <kbd>Super</kbd> + Right Click | Resize window |
 
 ---
 
